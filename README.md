@@ -8,7 +8,7 @@ Predicting how many flight cycles a jet engine has left before failure, from 21 
 Airlines do maintenance on fixed schedules, which means replacing parts that still have life left, or occasionally missing a part that's degrading faster than expected. Predicting remaining useful life (RUL) from sensor data enables *condition-based* maintenance. C-MAPSS is the standard public benchmark for this.
 
 ## Results (FD001, produced by `python -m rul.experiment --data data/CMAPSSData --subset FD001`)
-100 training engines, 100 test engines, RUL cap 125, 30-cycle windows, seed 0. Two runs gave identical numbers.
+100 training engines, 100 test engines, RUL cap 125, 30-cycle windows, seed 0. Two runs gave identical numbers. Produced with Python 3.13, NumPy 2.5.3, pandas 3.0.5, scikit-learn 1.9.1. Other library versions can change the tree models' numbers slightly.
 
 | Model | CV RMSE (5-fold, by engine) | Test RMSE | Test RMSE, truth capped at 125* | NASA score (lower is better) |
 |---|---|---|---|---|
@@ -70,4 +70,4 @@ tests/             9 tests incl. look-ahead leakage and slope-vs-polyfit checks
 A. Saxena, K. Goebel, D. Simon, N. Eklund. "Damage Propagation Modeling for Aircraft Engine Run-to-Failure Simulation." PHM 2008.
 
 ## Development note
-Built with AI pair-programming (Claude). Design decisions, experiments, and conclusions are the author's.
+Built with AI pair-programming (Claude). See `INTERVIEW_NOTES.md` for a walkthrough of the code and its weaknesses.

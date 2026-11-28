@@ -29,3 +29,16 @@ Read this until you can say every answer without looking. Then explain each file
 
 ## Things to be honest about
 - You built this with AI pair-programming. If asked, say so plainly: "I used Claude as a pair programmer, and I can walk through every line and every design choice." Only say you *designed* a part if you changed or decided it yourself — so run ablations and make your own changes before interviews.
+
+## What a reviewer will challenge
+- **"Where are the results?"** Not run yet. The dataset has to be downloaded first (NASA Prognostics Data Repository). Don't put a number on your résumé until `results/FD001/results.md` exists.
+- **"Your CV and test scores aren't comparable."** They used to not be. CV scored every row of each validation engine, while the test set scores one point per engine. It now scores each validation engine once, at a random cycle, like the test set (fixed 2026-11-28; a good "bug I found" story).
+- **"Scaler leakage."** The per-condition scaler is fitted on all training engines before the folds are split. That's a small leak; on FD001 it is one shared linear rescaling and doesn't change rankings. A purist fix fits it inside each fold.
+- **"FD001 is the easy subset."** One operating condition and one fault mode. FD002/FD004 test the per-condition scaling; report them before claiming it works.
+- **"Hand-made features vs deep learning."** Published deep models on FD001 report test RMSE of roughly 12–16 (for example, Li et al. 2018 reported about 12.6 with a 1D CNN). Compare against such numbers rather than claiming state of the art, and check the source before quoting it.
+
+## Exercises (modify and debug)
+1. Change the RUL cap from 125 to none and to 100. Re-run and explain the change in RMSE and NASA score.
+2. Break leak-freedom on purpose: make `window_features` use a centred window. Watch `test_window_features_never_look_ahead` fail and explain why.
+3. Fit the scaler inside each CV fold and compare CV RMSE before and after.
+4. Add the window size (10, 30, 50) as an ablation table.

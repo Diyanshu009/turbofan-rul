@@ -1,0 +1,92 @@
+[
+  {
+    "varied": "rul_cap",
+    "rul_cap": 100,
+    "window": 30,
+    "cv_rmse_mean": 7.41,
+    "cv_rmse_std": 1.14,
+    "test_rmse": 16.96,
+    "test_rmse_capped_truth": 7.95,
+    "test_nasa_score": 357.2
+  },
+  {
+    "varied": "rul_cap",
+    "rul_cap": 115,
+    "window": 30,
+    "cv_rmse_mean": 9.22,
+    "cv_rmse_std": 1.01,
+    "test_rmse": 13.53,
+    "test_rmse_capped_truth": 10.11,
+    "test_nasa_score": 222.3
+  },
+  {
+    "varied": "rul_cap",
+    "rul_cap": 125,
+    "window": 30,
+    "cv_rmse_mean": 10.34,
+    "cv_rmse_std": 1.27,
+    "test_rmse": 12.87,
+    "test_rmse_capped_truth": 11.46,
+    "test_nasa_score": 223.2
+  },
+  {
+    "varied": "rul_cap",
+    "rul_cap": 135,
+    "window": 30,
+    "cv_rmse_mean": 12.27,
+    "cv_rmse_std": 2.75,
+    "test_rmse": 13.98,
+    "test_rmse_capped_truth": 13.78,
+    "test_nasa_score": 309.0
+  },
+  {
+    "varied": "rul_cap",
+    "rul_cap": 150,
+    "window": 30,
+    "cv_rmse_mean": 15.75,
+    "cv_rmse_std": 3.63,
+    "test_rmse": 15.44,
+    "test_rmse_capped_truth": 15.44,
+    "test_nasa_score": 452.8
+  },
+  {
+    "varied": "window",
+    "rul_cap": 125,
+    "window": 10,
+    "cv_rmse_mean": 17.29,
+    "cv_rmse_std": 1.36,
+    "test_rmse": 18.98,
+    "test_rmse_capped_truth": 17.8,
+    "test_nasa_score": 731.6
+  },
+  {
+    "varied": "window",
+    "rul_cap": 125,
+    "window": 20,
+    "cv_rmse_mean": 15.72,
+    "cv_rmse_std": 2.53,
+    "test_rmse": 15.49,
+    "test_rmse_capped_truth": 14.28,
+    "test_nasa_score": 362.0
+  },
+  {
+    "varied": "window",
+    "rul_cap": 125,
+    "window": 40,
+    "cv_rmse_mean": 11.03,
+    "cv_rmse_std": 1.55,
+    "test_rmse": 12.91,
+    "test_rmse_capped_truth": 11.75,
+    "test_nasa_score": 245.4
+  },
+  {
+    "varied": "window",
+    "rul_cap": 125,
+    "window": 50,
+    "cv_rmse_mean": 8.78,
+    "cv_rmse_std": 2.28,
+    "test_rmse": 13.06,
+    "test_rmse_capped_truth": 11.92,
+    "test_nasa_score": 254.5
+  }
+]

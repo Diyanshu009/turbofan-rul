@@ -29,8 +29,8 @@ Airlines do maintenance on fixed schedules, which means replacing parts that sti
 ## Run it
 ```bash
 pip install -r requirements.txt
-# Download "Turbofan Engine Degradation Simulation" (C-MAPSS) from the NASA
-# Prognostics Data Repository and unzip so the .txt files are in data/CMAPSSData/
+# Download CMAPSSData.zip from https://data.nasa.gov/dataset/cmapss-jet-engine-simulated-data
+# and unzip it so the .txt files are in data/CMAPSSData/ (the data is not redistributed here)
 python -m rul.experiment --data data/CMAPSSData --subset FD001
 python -m pytest -q          # 9 tests, uses synthetic data in C-MAPSS format
 ```

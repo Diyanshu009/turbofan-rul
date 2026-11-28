@@ -31,6 +31,19 @@ Airlines do maintenance on fixed schedules, which means replacing parts that sti
 **Not done:** FD002–FD004 (several operating conditions and fault modes), uncertainty estimates, and a sequence model.
 
 ## Method
+
+```mermaid
+flowchart TD
+    raw["train_FD001.txt<br/>100 engines run to failure"] --> lab["RUL labels, capped at 125"]
+    lab --> sens["drop the 7 constant sensors"]
+    sens --> norm["z-score per operating condition<br/>(training statistics only)"]
+    norm --> feat["trailing 30-cycle mean, std, slope<br/>(past cycles only; look-ahead test)"]
+    feat --> cv["5-fold GroupKFold by engine<br/>pick the model on CV"]
+    cv --> fit["refit on all training engines"]
+    test["test_FD001.txt + RUL_FD001.txt"] --> score
+    fit --> score["one prediction per test engine<br/>RMSE + NASA score"]
+```
+
 1. **Labels:** each training row gets RUL = (last cycle of that engine) − (current cycle), capped at 125. Early in life an engine looks healthy no matter how far from failure it is, so uncapped targets mostly add noise. The cap is a standard choice in the C-MAPSS literature.
 2. **Sensor selection:** drop sensors with zero variance (7 of 21 in FD001).
 3. **Normalization per operating condition:** FD002/FD004 mix six flight regimes that shift sensor baselines. Z-scoring within each regime removes that shift. Statistics come from training data only.

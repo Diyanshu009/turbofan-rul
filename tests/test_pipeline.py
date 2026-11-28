@@ -91,3 +91,13 @@ def test_fast_slope_matches_polyfit(data_dir):
         y = one[s].iloc[lo:row + 1].to_numpy()
         expected = 0.0 if len(y) < 2 else np.polyfit(np.arange(len(y)), y, 1)[0]
         assert feats[f"{s}_slope"].iloc[row] == pytest.approx(expected, abs=1e-6)
+
+
+def test_scaler_handles_integer_sensor_columns(data_dir):
+    # The real C-MAPSS files store some sensors as integers (found on the first real FD001 run).
+    train, _, _ = load_subset(data_dir)
+    sensors = informative_sensors(train)
+    train = train.copy()
+    train[sensors[0]] = (train[sensors[0]] * 10).round().astype("int64")
+    t = ConditionScaler(sensors).fit(train).transform(train)
+    assert t[sensors[0]].dtype == float and abs(t[sensors[0]].mean()) < 1e-6

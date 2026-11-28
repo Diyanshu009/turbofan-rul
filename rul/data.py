@@ -86,6 +86,8 @@ class ConditionScaler:
 
     def transform(self, df: pd.DataFrame) -> pd.DataFrame:
         out = df.copy()
+        # Real C-MAPSS files store some sensors as integers; scaled values are floats.
+        out[self.sensors] = out[self.sensors].astype(float)
         keys = self._keys(df)
         for k, idx in out.groupby(keys).groups.items():
             if k not in self.stats:

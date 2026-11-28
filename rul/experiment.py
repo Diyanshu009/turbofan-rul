@@ -70,6 +70,8 @@ def run(data_dir, subset="FD001", cap=DEFAULT_RUL_CAP, window=30, seed=0, out_di
             "cv_rmse_std": round(cv_std, 2),
             "test_rmse": round(rmse(y_test, p), 2),
             "test_nasa_score": round(nasa_score(y_test, p), 1),
+            # Many papers also cap the *test* truth at the same value; reported for comparability only.
+            "test_rmse_capped_truth": round(rmse(np.minimum(y_test, cap), p), 2),
             "train_seconds": round(train_s, 2),
         })
         print(f"{name:18s} cv={cv_mean:6.2f}±{cv_std:4.2f}  test_rmse={results[-1]['test_rmse']:6.2f}  "

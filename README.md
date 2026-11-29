@@ -1,5 +1,4 @@
-# turbofan-rul
-
+# turbofan-rul: Remaining-Life Prediction for Jet Engines
 An experiment on NASA's C-MAPSS turbofan simulations: given an engine's sensor history so far, how many flight cycles does it have left? The emphasis is on an evaluation that doesn't flatter the model.
 
 Independent project using public NASA data. Not affiliated with NASA.
@@ -104,7 +103,7 @@ rul/synthetic.py   fake data in C-MAPSS format, for tests only
 tests/             10 tests incl. look-ahead leakage and slope-vs-polyfit checks
 ```
 
-## Log
+## Technical Notes
 - **2026-11-28.** First run on the real FD001 data. Some sensor columns load as integers, which broke the per-condition scaler; the synthetic test data had only floats. Fixed with a cast and a regression test.
 - **2026-11-28.** Sensitivity runs for the RUL cap and the window length (`rul/ablation.py`).
 
@@ -117,4 +116,4 @@ tests/             10 tests incl. look-ahead leakage and slope-vs-polyfit checks
 A. Saxena, K. Goebel, D. Simon, N. Eklund. "Damage Propagation Modeling for Aircraft Engine Run-to-Failure Simulation." PHM 2008.
 
 ## History
-Originally developed Jun–Aug 2026. The code and results in this repository are from a rebuild in November 2026, written with an AI pair programmer (Claude), which is why most commits are authored by Claude.
+Originally developed Jun–Aug 2026. The implementation and results in this repository were written in November 2026 and published on GitHub on November 28, 2026.

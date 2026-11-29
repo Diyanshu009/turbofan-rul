@@ -1,7 +1,5 @@
 # turbofan-rul
 
-**Timeline:** Originally developed Jun–Aug 2026. This repository is a reconstructed version, rebuilt in Nov 2026.
-
 An experiment on NASA's C-MAPSS turbofan simulations: given an engine's sensor history so far, how many flight cycles does it have left? The emphasis is on an evaluation that doesn't flatter the model.
 
 Independent project using public NASA data. Not affiliated with NASA.
@@ -118,5 +116,5 @@ tests/             10 tests incl. look-ahead leakage and slope-vs-polyfit checks
 ## Reference
 A. Saxena, K. Goebel, D. Simon, N. Eklund. "Damage Propagation Modeling for Aircraft Engine Run-to-Failure Simulation." PHM 2008.
 
-
-Written with an AI pair programmer (Claude), which is why most commits are authored by Claude.
+## History
+Originally developed Jun–Aug 2026. The code and results in this repository are from a rebuild in November 2026, written with an AI pair programmer (Claude), which is why most commits are authored by Claude.

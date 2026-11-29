@@ -1,6 +1,6 @@
 # turbofan-rul
 
-**Timeline:** started Summer 2026; rebuilt and expanded in November 2026 (see the changelog below).
+**Timeline:** originally developed Jun–Aug 2026; rebuilt and extended in Nov 2026 (see the changelog below).
 
 An experiment on NASA's C-MAPSS turbofan simulations: given an engine's sensor history so far, how many flight cycles does it have left? The emphasis is on an evaluation that doesn't flatter the model.
 

@@ -1,6 +1,6 @@
 # turbofan-rul
 
-**Timeline:** originally developed Jun–Aug 2026; rebuilt and extended in Nov 2026 (see the changelog below).
+**Timeline:** Originally developed Jun–Aug 2026. This repository is a reconstructed version, rebuilt in Nov 2026.
 
 An experiment on NASA's C-MAPSS turbofan simulations: given an engine's sensor history so far, how many flight cycles does it have left? The emphasis is on an evaluation that doesn't flatter the model.
 
@@ -110,7 +110,7 @@ tests/             10 tests incl. look-ahead leakage and slope-vs-polyfit checks
 - **2026-11-28.** First run on the real FD001 data. Some sensor columns load as integers, which broke the per-condition scaler; the synthetic test data had only floats. Fixed with a cast and a regression test.
 - **2026-11-28.** Sensitivity runs for the RUL cap and the window length (`rul/ablation.py`).
 
-## Next
+## Possible extensions
 - FD002–FD004
 - A sequence model (1D-CNN or LSTM) on raw windows, on the same engine-grouped split
 - Prediction intervals, since a maintenance planner needs a range

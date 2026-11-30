@@ -27,7 +27,7 @@ flowchart TD
 2. **Sensor selection:** drop sensors with zero variance (7 of 21 in FD001).
 3. **Normalization per operating condition:** FD002/FD004 mix six flight regimes that shift sensor baselines. Z-scoring within each regime removes that shift. Statistics come from training data only.
 4. **Features:** for each sensor, trailing-window mean, std, and least-squares slope (window = 30 cycles), computed only from past cycles. There's a test that fails if any feature looks ahead. The slope uses a closed form from rolling sums, checked against `np.polyfit` (on ~23k rows: 2.9 s per-row → 0.22 s for all features).
-5. **Validation:** 5-fold `GroupKFold` grouped by *engine*. Splitting by row would put cycles of the same engine on both sides and inflate scores. Each validation engine is scored once, at a randomly chosen cycle, the way the official test set is built.
+5. **Validation:** 5-fold `GroupKFold` grouped by *engine*. Splitting by row would put cycles of the same engine on both sides and inflate scores. Steps 2–4 are refit inside each fold on that fold's training engines only, so no statistics from validation engines reach the model (a test checks this). Each validation engine is scored once, at a randomly chosen cycle, the way the official test set is built.
 6. **Evaluation:** on the official test set, one prediction per engine at its last observed cycle, scored by RMSE and the asymmetric NASA scoring function. Late predictions are penalized more than early ones because they're the dangerous mistake.
 
 ## Results
@@ -36,10 +36,10 @@ flowchart TD
 | Model | CV RMSE (5-fold, by engine) | Test RMSE | Test RMSE, truth capped at 125* | NASA score (lower is better) |
 |---|---|---|---|---|
 | mean baseline | 40.77 ± 3.63 | 43.07 | 41.94 | 33,629 |
-| ridge | 18.35 ± 1.30 | 19.48 | 18.17 | 634 |
-| random forest | 11.02 ± 2.13 | 13.74 | 12.37 | 256 |
-| **gradient boosting** | **10.34 ± 1.27** | **12.87** | **11.46** | **223** |
-| MLP | 13.67 ± 2.79 | 18.44 | 17.06 | 596 |
+| ridge | 18.32 ± 1.31 | 19.48 | 18.17 | 634 |
+| random forest | 11.27 ± 2.00 | 13.74 | 12.37 | 256 |
+| **gradient boosting** | **10.00 ± 1.62** | **12.87** | **11.46** | **223** |
+| MLP | 13.89 ± 2.87 | 18.44 | 17.06 | 596 |
 
 ![Test RMSE by model](results/FD001/rmse_by_model.png)
 ![Gradient boosting predictions vs. true RUL](results/FD001/predictions.png)
@@ -56,27 +56,26 @@ Gradient boosting, varying one preprocessing choice at a time. This is a check o
 
 | RUL cap | CV RMSE | test RMSE | test RMSE, capped truth |
 |---:|---:|---:|---:|
-| 100 | 7.41 | 16.96 | 7.95 |
-| 115 | 9.22 | 13.53 | 10.11 |
-| **125** | 10.34 | **12.87** | 11.46 |
-| 135 | 12.27 | 13.98 | 13.78 |
-| 150 | 15.75 | 15.44 | 15.44 |
+| 100 | 7.54 | 16.96 | 7.95 |
+| 115 | 9.37 | 13.53 | 10.11 |
+| **125** | 10.00 | **12.87** | 11.46 |
+| 135 | 12.38 | 13.98 | 13.78 |
+| 150 | 15.85 | 15.44 | 15.44 |
 
 | window (cycles) | CV RMSE | test RMSE |
 |---:|---:|---:|
-| 10 | 17.29 | 18.98 |
-| 20 | 15.72 | 15.49 |
-| **30** | 10.34 | **12.87** |
-| 40 | 11.03 | 12.91 |
-| 50 | 8.78 | 13.06 |
+| 10 | 17.68 | 18.98 |
+| 20 | 15.27 | 15.49 |
+| **30** | 10.00 | **12.87** |
+| 40 | 10.95 | 12.91 |
+| 50 | 8.65 | 13.06 |
 
 What this shows:
-- **The cap can't be chosen by cross-validation here.** CV RMSE is measured against capped labels, so it keeps improving as the cap drops, and so does the capped-truth test number. Against the official uncapped labels the trend reverses below 125: a cap of 100 looks best by CV (7.41) and is among the worst on the test set (16.96). This is also why the capped-truth column in the main table shouldn't be read as the headline.
+- **The cap can't be chosen by cross-validation here.** CV RMSE is measured against capped labels, so it keeps improving as the cap drops, and so does the capped-truth test number. Against the official uncapped labels the trend reverses below 125: a cap of 100 looks best by CV (7.54) and is among the worst on the test set (16.96). This is also why the capped-truth column in the main table shouldn't be read as the headline.
 - **Short windows hurt; past 30 cycles it's flat.** 10 and 20 cycles lose 6 and 2.6 cycles of test RMSE. 30, 40 and 50 are within 0.2 cycles of each other on the test set, which one seed and 100 test engines can't separate. CV prefers 50 more strongly than the test set does.
 
 ## Threats to validity
 - **One subset.** FD001 is the easiest: one operating condition and one fault mode. Nothing here says how the method does on FD002–FD004.
-- **Scaling statistics.** Known simplification: the per-condition scaler is fitted on all training engines before the folds are split. That is a small leak of scaling statistics into validation, and on single-condition FD001 it is just one shared linear rescaling.
 - **Comparisons with papers.** Caps, window lengths and test cut-offs differ across the literature, so the numbers above aren't a claim of beating any published model.
 - **Library versions.** Tree models can move slightly between scikit-learn releases. The versions used are listed with the results.
 - **One seed.** Results are deterministic for seed 0. Variation across seeds hasn't been measured.

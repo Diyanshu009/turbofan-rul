@@ -34,7 +34,7 @@ def evaluate(train, test, test_rul, cap, window, seed, folds):
     te_last = last_cycle_rows(te)
     y = test_rul.loc[te_last["unit"]].to_numpy()
     factory = lambda: build_models(seed)["gradient_boosting"]
-    cv_mean, cv_std = cross_validate(factory, tr, cols, cap, folds, seed)
+    cv_mean, cv_std = cross_validate(factory, train, cap, window, folds, seed)
     m = factory()
     m.fit(tr[cols], tr["rul"])
     p = clip_predictions(m.predict(te_last[cols]), cap)

@@ -101,3 +101,27 @@ def test_scaler_handles_integer_sensor_columns(data_dir):
     train[sensors[0]] = (train[sensors[0]] * 10).round().astype("int64")
     t = ConditionScaler(sensors).fit(train).transform(train)
     assert t[sensors[0]].dtype == float and abs(t[sensors[0]].mean()) < 1e-6
+
+
+def test_cv_fits_scaler_without_validation_engines(data_dir, monkeypatch):
+    """Every scaler fitted during CV sees only that fold's fitting engines."""
+    from sklearn.dummy import DummyRegressor
+    from sklearn.model_selection import GroupKFold
+
+    from rul import experiment
+    from rul.data import ConditionScaler, load_subset
+
+    train, _, _ = load_subset(data_dir, "FD001")
+    seen = []
+    real_fit = ConditionScaler.fit
+
+    def spy(self, df):
+        seen.append(set(df["unit"]))
+        return real_fit(self, df)
+
+    monkeypatch.setattr(ConditionScaler, "fit", spy)
+    experiment.cross_validate(lambda: DummyRegressor(), train, cap=125, window=30, folds=3, seed=0)
+    folds = list(GroupKFold(n_splits=3).split(train, groups=train["unit"]))
+    assert len(seen) == len(folds)
+    for units, (_, val_idx) in zip(seen, folds):
+        assert units.isdisjoint(set(train.iloc[val_idx]["unit"]))

@@ -31,18 +31,25 @@ def prepare(train, test, cap, window):
     return tr, te, feature_columns(sensors), sensors
 
 
-def cross_validate(model_factory, tr, cols, cap, folds=5, seed=0):
+def cross_validate(model_factory, train, cap, window, folds=5, seed=0):
+    """Grouped CV on the raw training frame.
+
+    Sensor selection, the per-condition scaler and the features are rebuilt inside every fold from
+    the fitting engines only, so no statistic of a validation engine reaches its own model.
+    """
     gkf = GroupKFold(n_splits=folds)
     rng = np.random.default_rng(seed)
     scores = []
-    for fit_idx, val_idx in gkf.split(tr, groups=tr["unit"]):
+    for fit_idx, val_idx in gkf.split(train, groups=train["unit"]):
+        fit_df, val_df = train.iloc[fit_idx], train.iloc[val_idx]
+        fit_tr, val_tr, cols, _ = prepare(fit_df, val_df, cap, window)
+        val_tr = add_train_rul(val_tr, cap)  # validation engines ran to failure, so their RUL is known
         m = model_factory()
-        m.fit(tr.iloc[fit_idx][cols], tr.iloc[fit_idx]["rul"])
+        m.fit(fit_tr[cols], fit_tr["rul"])
         # Score like the official test set: each validation engine is cut off at one random cycle
         # and predicted once, there. Scoring every row instead would weight long-lived engines more
         # and include many easy, capped early-life rows, making CV look better than the test.
-        val = tr.iloc[val_idx]
-        cut = val.groupby("unit", group_keys=False).apply(lambda g: g.iloc[[rng.integers(len(g))]])
+        cut = val_tr.groupby("unit", group_keys=False).apply(lambda g: g.iloc[[rng.integers(len(g))]])
         p = clip_predictions(m.predict(cut[cols]), cap)
         scores.append(rmse(cut["rul"], p))
     return float(np.mean(scores)), float(np.std(scores))
@@ -57,7 +64,7 @@ def run(data_dir, subset="FD001", cap=DEFAULT_RUL_CAP, window=30, seed=0, out_di
     results, preds = [], {}
     for name in build_models(seed):
         factory = lambda n=name: build_models(seed)[n]
-        cv_mean, cv_std = cross_validate(factory, tr, cols, cap, folds, seed)
+        cv_mean, cv_std = cross_validate(factory, train, cap, window, folds, seed)
         t0 = time.perf_counter()
         model = factory()
         model.fit(tr[cols], tr["rul"])

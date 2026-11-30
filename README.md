@@ -113,6 +113,3 @@ tests/             10 tests incl. look-ahead leakage and slope-vs-polyfit checks
 
 ## Reference
 A. Saxena, K. Goebel, D. Simon, N. Eklund. "Damage Propagation Modeling for Aircraft Engine Run-to-Failure Simulation." PHM 2008.
-
-## History
-Originally developed Jun–Aug 2026. The implementation and results in this repository were written in November 2026 and published on GitHub on November 28, 2026.
